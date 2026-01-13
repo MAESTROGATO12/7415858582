@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Atrapa el Cuadrado!</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #1a1a2e;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            width: 90vw;
+            height: 70vh;
+            background-color: #16213e;
+            border: 3px solid #0f3460;
+            border-radius: 15px;
+            cursor: crosshair;
+        }
+        #target {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-color: #e94560;
+            border-radius: 8px;
+            box-shadow: 0 0 15px #e94560;
+            transition: transform 0.1s;
+        }
+        #target:active {
+            transform: scale(0.8);
+        }
+        .stats {
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #0f3460;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #533483;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stats">
+        Puntos: <span id="score">0</span> | Tiempo: <span id="time">30</span>s
+    </div>
+
+    <div id="game-container">
+        <div id="target"></div>
+    </div>
+
+    <button onclick="startGame()" id="start-btn">¡Empezar Juego!</button>
+
+    <script>
+        let score = 0;
+        let timeLeft = 30;
+        let gameActive = false;
+        let timer;
+        const target = document.getElementById('target');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const container = document.getElementById('game-container');
+
+        function moveTarget() {
+            const maxX = container.clientWidth - target.clientWidth;
+            const maxY = container.clientHeight - target.clientHeight;
+
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            target.style.left = randomX + 'px';
+            target.style.top = randomY + 'px';
+        }
+
+        target.addEventListener('click', () => {
+            if (gameActive) {
+                score++;
+                scoreDisplay.innerText = score;
+                moveTarget();
+            }
+        });
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            gameActive = true;
+            scoreDisplay.innerText = score;
+            timeDisplay.innerText = timeLeft;
+            document.getElementById('start-btn').style.display = 'none';
+            
+            moveTarget();
+
+            timer = setInterval(() => {
+                timeLeft--;
+                timeDisplay.innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timer);
+            alert("¡Tiempo agotado! Tu puntuación final es: " + score);
+            document.getElementById('start-btn').style.display = 'block';
+            document.getElementById('start-btn').innerText = 'Jugar de nuevo';
+        }
+
+        // Posición inicial oculta hasta que empiece
+        target.style.top = "-100px";
+    </script>
+</body>
+</html>
